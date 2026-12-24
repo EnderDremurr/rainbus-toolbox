@@ -34,13 +34,7 @@
         </Image>
         <Viewbox Stretch="Uniform">
             <Grid Height="1080" Width="1920">
-
-
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="64" />
-                        <RowDefinition Height="*" />
-                    </Grid.RowDefinitions>
+                <Grid RowDefinitions="64,*">
                     <Border
                         Background="#80050505"
                         Grid.Row="0"
@@ -162,6 +156,7 @@
                                     <RowDefinition Height="64" />
                                 </Grid.RowDefinitions>
                                 <RadioButton
+                                    Checked="TabNavigation_OnChecked"
                                     Classes="tabnav"
                                     Content=""
                                     Grid.Row="0"
@@ -171,6 +166,7 @@
                                     Width="64"
                                     x:Name="TabTranslation" />
                                 <RadioButton
+                                    Checked="TabNavigation_OnChecked"
                                     Classes="tabnav"
                                     Content=""
                                     Grid.Row="2"
@@ -180,6 +176,7 @@
                                     Width="64"
                                     x:Name="TabSearch" />
                                 <RadioButton
+                                    Checked="TabNavigation_OnChecked"
                                     Classes="tabnav"
                                     Content=""
                                     Grid.Row="4"
@@ -189,6 +186,7 @@
                                     Width="64"
                                     x:Name="TabFiles" />
                                 <RadioButton
+                                    Checked="TabNavigation_OnChecked"
                                     Classes="tabnav"
                                     Content=""
                                     Grid.Row="6"
@@ -198,6 +196,7 @@
                                     Width="64"
                                     x:Name="TabHistory" />
                                 <RadioButton
+                                    Checked="TabNavigation_OnChecked"
                                     Classes="tabnav"
                                     Content=""
                                     Grid.Row="8"
@@ -206,6 +205,7 @@
                                     Width="64"
                                     x:Name="TabOverview" />
                                 <RadioButton
+                                    Checked="TabNavigation_OnChecked"
                                     Classes="tabnav"
                                     Content=""
                                     Grid.Row="10"
@@ -218,6 +218,7 @@
                         <TabControl
                             Classes="mainTabs"
                             Grid.Column="1"
+                            SelectedIndex="{Binding SelectedTabIndex, Mode=TwoWay}"
                             x:Name="MainTabs">
                             <TabControl.Styles>
                                 <Style Selector="TabControl.mainTabs">
@@ -241,24 +242,28 @@
                                     </Setter>
                                 </Style>
                             </TabControl.Styles>
-                            <TabItem IsSelected="{Binding #TabTranslation.IsChecked}">
-                                <tabs:TranslationTab DataContext="{Binding TranslationTabViewModel}" x:Name="TranslationTabControl" />
+                            <TabItem>
+                                <tabs:TranslationTab DataContext="{Binding TranslationTabViewModel}" />
                             </TabItem>
-                            <TabItem IsSelected="{Binding #TabSearch.IsChecked}">
-                                <tabs:SearchTab DataContext="{Binding SearchTabViewModel}" x:Name="SearchTabControl" />
+
+                            <TabItem>
+                                <tabs:SearchTab DataContext="{Binding SearchTabViewModel}" />
                             </TabItem>
-                            <TabItem IsSelected="{Binding #TabFiles.IsChecked}">
-                                <tabs:FilesTab DataContext="{Binding FilesTabViewModel}" x:Name="FilesTabControl" />
+
+                            <TabItem>
+                                <tabs:FilesTab DataContext="{Binding FilesTabViewModel}" />
                             </TabItem>
-                            <TabItem IsSelected="{Binding #TabHistory.IsChecked}">
-                                <!-- <views:HistoryTab x:Name="HistoryTabControl" /> -->
+
+                            <TabItem>
                                 <Grid />
                             </TabItem>
-                            <TabItem IsSelected="{Binding #TabOverview.IsChecked}">
-                                <tabs:OverviewTab DataContext="{Binding OverviewTabViewModel}" x:Name="OverviewTab" />
+
+                            <TabItem>
+                                <tabs:OverviewTab DataContext="{Binding OverviewTabViewModel}" />
                             </TabItem>
-                            <TabItem IsSelected="{Binding #TabRelease.IsChecked}">
-                                <tabs:ReleaseTab DataContext="{Binding ReleaseTabViewModel}" x:Name="ReleaseTabControl" />
+
+                            <TabItem>
+                                <tabs:ReleaseTab DataContext="{Binding ReleaseTabViewModel}" />
                             </TabItem>
                         </TabControl>
 

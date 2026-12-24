@@ -136,8 +136,7 @@
                             <Grid ColumnDefinitions="*,Auto">
                                 <TextBlock
                                     Classes="header"
-                                    FontSize="20"
-                                    FontWeight="Bold"
+                                    FontSize="28"
                                     Text="{Binding FileName}" />
 
                                 <Button
@@ -148,10 +147,7 @@
                                     Height="40"
                                     ToolTip.Tip="Remove the entire file from search results"
                                     Width="40" />
-
                             </Grid>
-
-                            <TextBlock Foreground="Gray" Text="{Binding TotalResults, StringFormat='{}Hits: {0}'}" />
 
                             <!--  Individual search hits  -->
                             <ItemsControl ItemsSource="{Binding Results}">
@@ -166,13 +162,22 @@
                                             <Grid ColumnDefinitions="*,Auto,Auto">
 
                                                 <StackPanel>
-                                                    <TextBlock
-                                                        FontWeight="Bold"
-                                                        Foreground="White"
-                                                        Text="{Binding ItemId}" />
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <TextBlock
+                                                            Classes="invisible"
+                                                            FontWeight="Bold"
+                                                            Foreground="White"
+                                                            Margin="0,0,10,0"
+                                                            Text="{Binding ItemIndex}" />
+                                                        <TextBlock
+                                                            Classes="invisible"
+                                                            FontWeight="Bold"
+                                                            Foreground="White"
+                                                            Text="{Binding ItemId}" />
+                                                    </StackPanel>
 
                                                     <TextBlock
-                                                        Foreground="Gray"
+                                                        Foreground="Orange"
                                                         Text="{Binding PreviewText}"
                                                         TextWrapping="Wrap" />
                                                 </StackPanel>

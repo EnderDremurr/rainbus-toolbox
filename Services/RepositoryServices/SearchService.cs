@@ -61,10 +61,35 @@ public class SearchService(LocalizationManager localizationManager)
 
             var lastPropertyNameToken = string.Empty;
 
+            int? dataListDepth = null;
+            var currentEntryIndex = -1;
+
             while (reader.Read())
             {
                 if (cancellationToken.IsCancellationRequested)
                     throw new TaskCanceledException();
+
+                switch (reader.TokenType)
+                {
+                    case JsonToken.StartArray when
+                        lastPropertyNameToken == "dataList" &&
+                        reader.Depth == 1:
+                        dataListDepth = reader.Depth;
+                        currentEntryIndex = -1;
+                        continue;
+                    case JsonToken.EndArray when
+                        dataListDepth == reader.Depth:
+                        dataListDepth = null;
+                        continue;
+                }
+
+                if (dataListDepth.HasValue &&
+                    reader.TokenType == JsonToken.StartObject &&
+                    reader.Depth == dataListDepth.Value + 1)
+                {
+                    currentEntryIndex++;
+                    continue;
+                }
 
                 if (reader.TokenType == JsonToken.PropertyName)
                 {
@@ -93,7 +118,7 @@ public class SearchService(LocalizationManager localizationManager)
 
                 searchHits.Add(new SearchResultEntry(
                     lastPropertyNameToken,
-                    null, // TODO: implement id parsing later, for now it's too troublesome
+                    currentEntryIndex, // TODO: add handling of nested depths later, as an array ig
                     filePath,
                     preview
                 ));

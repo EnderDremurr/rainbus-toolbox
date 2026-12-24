@@ -1,9 +1,12 @@
 using System.Collections.ObjectModel;
+using System.IO;
 using System.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using CommunityToolkit.Mvvm.Messaging;
 using RainbusToolbox.Services.RepositoryServices;
 using RainbusToolbox.ViewModels.Misc;
+using RainbusToolbox.ViewModels.Translation.Base;
 
 namespace RainbusToolbox.ViewModels.Tabs;
 
@@ -30,7 +33,9 @@ plans for future:
 - if i'd make a replace field, i can add a "create quick regex" button that'd copy current replacement into regex list
 
 */
-public partial class SearchTabViewModel(SearchService searchService) : ObservableObject, IMainWindowTab
+public partial class SearchTabViewModel(
+    SearchService searchService,
+    TranslationTabViewModel translationTabViewModel) : ObservableObject, IMainWindowTab
 {
     [ObservableProperty]
     private bool _includeIDs; // ignores ids by default but can be toogled
@@ -47,7 +52,7 @@ public partial class SearchTabViewModel(SearchService searchService) : Observabl
     private bool _matchWholeWord;
 
     [ObservableProperty]
-    private string _replaceToText;
+    private string _replaceToText = string.Empty;
 
     private CancellationTokenSource? _searchCancellationTokenSource;
 
@@ -55,31 +60,36 @@ public partial class SearchTabViewModel(SearchService searchService) : Observabl
     private string _searchStatus = "No searches yet...";
 
     [ObservableProperty]
-    private string _textToSearch;
+    private string _textToSearch = string.Empty;
 
     public ObservableCollection<FileSearchResult> SearchResults { get; } = [];
 
     public Task OnTabOpened()
     {
         // something something, i guess add an automatic search refresh here + discord rpc as usual
+        ProcessSearchCommand.Execute(null);
         return Task.CompletedTask;
     }
 
+    // ReSharper disable once UnusedParameterInPartialMethod
     partial void OnIncludeIDsChanged(bool value)
     {
         ProcessSearchCommand.Execute(null);
     }
 
+    // ReSharper disable once UnusedParameterInPartialMethod
     partial void OnIsRegexChanged(bool value)
     {
         ProcessSearchCommand.Execute(null);
     }
 
+    // ReSharper disable once UnusedParameterInPartialMethod
     partial void OnMatchCaseChanged(bool value)
     {
         ProcessSearchCommand.Execute(null);
     }
 
+    // ReSharper disable once UnusedParameterInPartialMethod
     partial void OnMatchWholeWordChanged(bool value)
     {
         ProcessSearchCommand.Execute(null);
@@ -169,5 +179,25 @@ public partial class SearchTabViewModel(SearchService searchService) : Observabl
     [RelayCommand]
     public void GoToFileRelatedToTheResult(SearchResultEntry searchResultEntry)
     {
+        switch (translationTabViewModel)
+        {
+            case { IsFileLoaded: true } when
+                translationTabViewModel.FileName == Path.GetFileName(searchResultEntry.FilePath):
+                break;
+            case { IsFileLoaded: true }:
+                translationTabViewModel.SaveObjectFromCurrentEditorAndClose();
+                break;
+        }
+
+        translationTabViewModel.LoadFile(searchResultEntry.FilePath);
+
+        // TODO: figure out how the fuck am i supposed to find item by string id for certain files, prob will need some method in the base vms of translators
+        if (searchResultEntry.ItemIndex != null)
+        {
+            var currentEditorViewModel = translationTabViewModel.CurrentEditor as TranslationEditorViewModelBase;
+            currentEditorViewModel?.ManualNavigationUpdate(searchResultEntry.ItemIndex.ToString()!);
+        }
+
+        WeakReferenceMessenger.Default.Send(new MainWindowViewModel.OpenTranslationTabMessage());
     }
 }

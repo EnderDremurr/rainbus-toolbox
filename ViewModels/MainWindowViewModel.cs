@@ -6,6 +6,7 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using CommunityToolkit.Mvvm.Messaging;
 using Microsoft.Extensions.DependencyInjection;
 using RainbusToolbox.Services;
 using RainbusToolbox.Services.ExternalServices;
@@ -52,6 +53,12 @@ public partial class MainWindowViewModel : ObservableObject
         // Initial parse
         _ = ReparseUserDataAsync();
 
+        WeakReferenceMessenger.Default.Register<
+            MainWindowViewModel,
+            OpenTranslationTabMessage>(
+            this,
+            static (recipient, message) => { recipient.OpenTranslationTab(); });
+
         // Start periodic timer (every 1 minute)
         _reparseTimer = new Timer(
             async _ => await Dispatcher.UIThread.InvokeAsync(ReparseUserDataAsync),
@@ -72,7 +79,23 @@ public partial class MainWindowViewModel : ObservableObject
 
     #endregion
 
+    #region Weak reference
+
+    public sealed class OpenTranslationTabMessage;
+
+    #endregion
+
     #region Methods
+
+    partial void OnSelectedTabIndexChanged(int value)
+    {
+        Log.Debug("Selected tab changed to: {Value}", value);
+    }
+
+    public void OpenTranslationTab()
+    {
+        SelectedTabIndex = 0;
+    }
 
     public async Task ReparseUserDataAsync()
     {
@@ -136,6 +159,9 @@ public partial class MainWindowViewModel : ObservableObject
     #endregion
 
     #region Properties
+
+    [ObservableProperty]
+    private int _selectedTabIndex;
 
     #region Translation info
 

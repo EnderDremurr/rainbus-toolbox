@@ -1,9 +1,11 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Markup.Xaml;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
+using RainbusToolbox.ViewModels;
 using RainbusToolbox.ViewModels.Tabs;
 
 namespace RainbusToolbox.Views;
@@ -12,6 +14,13 @@ public partial class MainWindow : Window
 {
     private Image? _bg;
     private TabControl? _mainTabs;
+    private RadioButton? _tabFiles;
+    private RadioButton? _tabHistory;
+    private RadioButton? _tabOverview;
+    private RadioButton? _tabRelease;
+    private RadioButton? _tabSearch;
+
+    private RadioButton? _tabTranslation;
 
     public MainWindow()
     {
@@ -28,6 +37,13 @@ public partial class MainWindow : Window
         {
             _bg = this.FindControl<Image>("Bg");
             _mainTabs = this.FindControl<TabControl>("MainTabs");
+
+            _tabTranslation = this.FindControl<RadioButton>("TabTranslation");
+            _tabSearch = this.FindControl<RadioButton>("TabSearch");
+            _tabFiles = this.FindControl<RadioButton>("TabFiles");
+            _tabHistory = this.FindControl<RadioButton>("TabHistory");
+            _tabOverview = this.FindControl<RadioButton>("TabOverview");
+            _tabRelease = this.FindControl<RadioButton>("TabRelease");
 
             if (_bg != null)
             {
@@ -49,7 +65,15 @@ public partial class MainWindow : Window
         if (!Equals(e.Source, _mainTabs))
             return;
 
-        var uri = _mainTabs!.SelectedIndex switch
+        _tabTranslation!.IsChecked = _mainTabs.SelectedIndex == 0;
+        _tabSearch!.IsChecked = _mainTabs.SelectedIndex == 1;
+        _tabFiles!.IsChecked = _mainTabs.SelectedIndex == 2;
+        _tabHistory!.IsChecked = _mainTabs.SelectedIndex == 3;
+        _tabOverview!.IsChecked = _mainTabs.SelectedIndex == 4;
+        _tabRelease!.IsChecked = _mainTabs.SelectedIndex == 5;
+
+        // Existing background logic
+        var uri = _mainTabs.SelectedIndex switch
         {
             0 => "avares://RainbusToolbox/Assets/Backgrounds/TranslationBG.png",
             4 => "avares://RainbusToolbox/Assets/Backgrounds/ReleaseBG.png",
@@ -61,6 +85,7 @@ public partial class MainWindow : Window
         _bg.Source = new Bitmap(stream);
 
         var content = (_mainTabs.SelectedItem as TabItem)?.Content as Control;
+
         if (content?.DataContext is not IMainWindowTab tab)
             return;
 
@@ -78,6 +103,26 @@ public partial class MainWindow : Window
     private void InitializeComponent()
     {
         AvaloniaXamlLoader.Load(this);
+    }
+
+    private void TabNavigation_OnChecked(object? sender, RoutedEventArgs e)
+    {
+        if (sender is not RadioButton radio)
+            return;
+
+        if (DataContext is not MainWindowViewModel vm)
+            return;
+
+        vm.SelectedTabIndex = radio.Name switch
+        {
+            "TabTranslation" => 0,
+            "TabSearch" => 1,
+            "TabFiles" => 2,
+            "TabHistory" => 3,
+            "TabOverview" => 4,
+            "TabRelease" => 5,
+            _ => vm.SelectedTabIndex
+        };
     }
 
     // Make entire title bar draggable
