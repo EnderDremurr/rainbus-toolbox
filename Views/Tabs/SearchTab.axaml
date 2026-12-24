@@ -8,13 +8,14 @@
     xmlns:tabs="clr-namespace:RainbusToolbox.ViewModels.Tabs"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-    <StackPanel Orientation="Vertical">
+    <Grid RowDefinitions="Auto,Auto,Auto,*">
 
         <!--  status text  -->
         <TextBlock
             Classes="header"
             FontSize="32"
             Foreground="White"
+            Grid.Row="0"
             HorizontalAlignment="Left"
             Margin="5,10"
             Text="{Binding SearchStatus}" />
@@ -23,7 +24,7 @@
             buttons are 70x70 aligned to the right end, textbox fills everything from the left to these buttons
             TODO: I have to make custom visuals for all buttons here, as i have them textless here!!
         -->
-        <Grid ColumnDefinitions="*,Auto,Auto,Auto">
+        <Grid ColumnDefinitions="*,Auto,Auto,Auto" Grid.Row="1">
             <TextBox
                 BorderThickness="0"
                 Classes="framed"
@@ -53,7 +54,7 @@
                 Grid.Column="1"
                 Height="70"
                 HorizontalAlignment="Right"
-                IsEnabled="False"
+                IsChecked="{Binding MatchCase}"
                 Margin="5,0"
                 ToolTip.Tip="Match case"
                 Width="70" />
@@ -61,7 +62,7 @@
                 Grid.Column="2"
                 Height="70"
                 HorizontalAlignment="Right"
-                IsEnabled="False"
+                IsChecked="{Binding MatchWholeWord}"
                 Margin="5,0"
                 ToolTip.Tip="Match whole words"
                 Width="70" />
@@ -69,7 +70,7 @@
                 Grid.Column="3"
                 Height="70"
                 HorizontalAlignment="Right"
-                IsEnabled="False"
+                IsChecked="{Binding IsRegex}"
                 Margin="5,0"
                 ToolTip.Tip="Regex mode"
                 Width="70" />
@@ -77,7 +78,10 @@
         </Grid>
 
         <!--  panel for the replacement thingies (placeholders for now), textbox + "preserve case" toggle and "replace all" button  -->
-        <Grid ColumnDefinitions="*,Auto,Auto" Margin="0,10">
+        <Grid
+            ColumnDefinitions="*,Auto,Auto"
+            Grid.Row="2"
+            Margin="0,10">
             <TextBox
                 BorderThickness="0"
                 Classes="framed"
@@ -116,11 +120,97 @@
 
         <!--
             stack panel for the found content
-            don't forget to add remove button to each entry to exclude them for results (so you can remove certain files from batch replacement)
+            don't forget to add remove button to each entry to exclude them for results (so you can remove certain files/hits from batch replacement)
             also group findings by file, so everything found in 1 file will be 1 group
         -->
-        <StackPanel Orientation="Vertical" />
-    </StackPanel>
+        <ScrollViewer
+            Grid.Row="3"
+            HorizontalScrollBarVisibility="Disabled"
+            VerticalScrollBarVisibility="Auto">
+            <ItemsControl ItemsSource="{Binding SearchResults}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel Margin="5,10" Orientation="Vertical">
+
+                            <!--  File header  -->
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock
+                                    Classes="header"
+                                    FontSize="20"
+                                    FontWeight="Bold"
+                                    Text="{Binding FileName}" />
+
+                                <Button
+                                    Command="{Binding $parent[UserControl].((tabs:SearchTabViewModel)DataContext)?.RemoveFileFromSearchResultsCommand}"
+                                    CommandParameter="{Binding}"
+                                    Content="X"
+                                    Grid.Column="1"
+                                    Height="40"
+                                    ToolTip.Tip="Remove the entire file from search results"
+                                    Width="40" />
+
+                            </Grid>
+
+                            <TextBlock Foreground="Gray" Text="{Binding TotalResults, StringFormat='{}Hits: {0}'}" />
+
+                            <!--  Individual search hits  -->
+                            <ItemsControl ItemsSource="{Binding Results}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border
+                                            Background="#222222"
+                                            CornerRadius="5"
+                                            Margin="0,3"
+                                            Padding="10">
+
+                                            <Grid ColumnDefinitions="*,Auto,Auto">
+
+                                                <StackPanel>
+                                                    <TextBlock
+                                                        FontWeight="Bold"
+                                                        Foreground="White"
+                                                        Text="{Binding ItemId}" />
+
+                                                    <TextBlock
+                                                        Foreground="Gray"
+                                                        Text="{Binding PreviewText}"
+                                                        TextWrapping="Wrap" />
+                                                </StackPanel>
+
+                                                <!--  Jump to file  -->
+                                                <Button
+                                                    Command="{Binding $parent[UserControl].((tabs:SearchTabViewModel)DataContext)?.GoToFileRelatedToTheResultCommand}"
+                                                    CommandParameter="{Binding}"
+                                                    Content="&gt;"
+                                                    Grid.Column="1"
+                                                    Height="60"
+                                                    Margin="5,0"
+                                                    ToolTip.Tip="Open the value in the translation editor"
+                                                    Width="60" />
+
+                                                <!--  Remove individual entry  -->
+                                                <Button
+                                                    Command="{Binding $parent[UserControl].((tabs:SearchTabViewModel)DataContext)?.RemoveSearchEntryCommand}"
+                                                    CommandParameter="{Binding}"
+                                                    Content="X"
+                                                    Grid.Column="2"
+                                                    Height="60"
+                                                    Margin="5,0"
+                                                    ToolTip.Tip="Remove the value from results"
+                                                    Width="60" />
+
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                        </StackPanel>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+    </Grid>
 
 
 </UserControl>

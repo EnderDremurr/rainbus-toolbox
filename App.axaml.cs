@@ -209,6 +209,7 @@ public class App : Application
         services.AddSingleton<EditorFactory>();
         services.AddSingleton<DialogService>();
         services.AddSingleton<ClipboardService>();
+        services.AddSingleton<SearchService>(); //TODO: make interface and write tests for this one, cuz it cna fuck up easily
     }
 
     private static void RegisterUIServices(ServiceCollection services)
