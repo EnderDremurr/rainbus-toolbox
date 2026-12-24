@@ -26,6 +26,22 @@
                 OffsetY="1"
                 Opacity="1"
                 x:Key="HardShadow" />
+
+            <Bitmap x:Key="RegexIcon">
+                avares://RainbusToolbox/Assets/Icons/RegexIcon.png
+            </Bitmap>
+
+            <Bitmap x:Key="MatchCaseIcon">
+                avares://RainbusToolbox/Assets/Icons/MatchCaseIcon.png
+            </Bitmap>
+
+            <Bitmap x:Key="MatchWholeWordIcon">
+                avares://RainbusToolbox/Assets/Icons/MatchWholeWordIcon.png
+            </Bitmap>
+
+            <Bitmap x:Key="PreserveCaseIcon">
+                avares://RainbusToolbox/Assets/Icons/PreserveCaseIcon.png
+            </Bitmap>
         </ResourceDictionary>
     </Application.Resources>
 
@@ -43,6 +59,7 @@
         <StyleInclude Source="avares://RainbusToolbox/Styles/Controls/NavigationButtons.axaml" />
         <StyleInclude Source="avares://RainbusToolbox/Styles/Controls/NavigationTabs.axaml" />
         <StyleInclude Source="avares://RainbusToolbox/Styles/Themes/GenericLoadingBar.axaml" />
+
 
         <Style Selector="Border.framed">
             <Setter Property="CornerRadius" Value="0" />

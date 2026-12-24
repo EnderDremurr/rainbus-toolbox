@@ -1,33 +1,152 @@
-<Styles xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+<Styles
+    xmlns="https://github.com/avaloniaui"
+    xmlns:controls="clr-namespace:RainbusToolbox.Controls"
+    xmlns:converters="clr-namespace:RainbusToolbox.Utilities.Converters"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <Design.PreviewWith>
-        <StackPanel Background="#222" Spacing="8">
-            <CheckBox Content="Unchecked" IsChecked="False" />
-            <CheckBox Content="Checked" IsChecked="True" />
-            <CheckBox Content="Indeterminate" IsChecked="{x:Null}" />
+        <StackPanel
+            Background="#222"
+            Margin="16"
+            Spacing="12">
+
+            <controls:ImageCheckBox Content="Unchecked" IsChecked="False" />
+
+            <controls:ImageCheckBox Content="Checked" IsChecked="True" />
+
+            <controls:ImageCheckBox
+                Content="Indeterminate"
+                IsChecked="{x:Null}"
+                IsThreeState="True" />
+
+            <controls:ImageCheckBox
+                Content="Small (20px)"
+                IndicatorSize="20"
+                IsChecked="True" />
+
+            <controls:ImageCheckBox
+                Content="Default (30px)"
+                IndicatorSize="30"
+                IsChecked="True" />
+
+            <controls:ImageCheckBox
+                Content="Large (45px)"
+                IndicatorSize="45"
+                IsChecked="True" />
+
+            <controls:ImageCheckBox
+                Content="Extra large (60px)"
+                IndicatorSize="60"
+                IsChecked="True" />
+
+            <StackPanel Orientation="Horizontal" Spacing="12">
+                <controls:ImageCheckBox IndicatorSize="30" IsChecked="False" />
+
+                <controls:ImageCheckBox IndicatorSize="30" IsChecked="True" />
+            </StackPanel>
+
+            <controls:ImageCheckBox
+                Content="With icon"
+                Icon="{StaticResource RegexIcon}"
+                IndicatorSize="40"
+                IsChecked="True" />
+
+            <controls:ImageCheckBox
+                Content="Icon while unchecked"
+                Icon="{StaticResource MatchWholeWordIcon}"
+                IndicatorSize="40"
+                IsChecked="False" />
+
+            <controls:ImageCheckBox
+                Content="Custom margin"
+                IndicatorSize="40"
+                IsChecked="True"
+                Margin="10,0"
+                Padding="12" />
+
+            <controls:ImageCheckBox
+                Content="Large control"
+                Height="70"
+                IndicatorSize="50"
+                IsChecked="True"
+                Width="250" />
+
         </StackPanel>
     </Design.PreviewWith>
 
-    <Style Selector="CheckBox">
-        <Setter Property="Template">
-            <ControlTemplate TargetType="CheckBox">
-                <StackPanel
-                    Orientation="Horizontal"
-                    Spacing="8"
-                    VerticalAlignment="Center">
-                    <Image
-                        Height="30"
-                        RenderOptions.BitmapInterpolationMode="HighQuality"
-                        Source="{Binding IsChecked, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource CheckedToImageConverter}}"
-                        Width="30" />
-                    <TextBlock
-                        FontFamily="{StaticResource MikodacsFont}"
-                        FontSize="18"
-                        Foreground="White"
-                        Text="{TemplateBinding Content}"
-                        TextWrapping="Wrap"
-                        VerticalAlignment="Center" />
-                </StackPanel>
-            </ControlTemplate>
-        </Setter>
-    </Style>
+    <Styles.Resources>
+        <converters:CheckedToImageConverter x:Key="CheckedToImageConverter" />
+        <converters:CheckedToBrushConverter x:Key="CheckedToBrushConverter" />
+
+
+        <ControlTheme
+            BasedOn="{StaticResource {x:Type CheckBox}}"
+            TargetType="controls:ImageCheckBox"
+            x:Key="{x:Type controls:ImageCheckBox}">
+
+            <Setter Property="Template">
+                <ControlTemplate TargetType="controls:ImageCheckBox">
+                    <Grid ColumnDefinitions="Auto,*">
+
+                        <Border
+                            Grid.ColumnSpan="2"
+                            IsHitTestVisible="False"
+                            Opacity="0"
+                            x:Name="PART_Border" />
+
+                        <Grid
+                            Grid.Column="0"
+                            Height="{TemplateBinding IndicatorSize}"
+                            VerticalAlignment="Center"
+                            Width="{TemplateBinding IndicatorSize}">
+
+                            <Border
+                                IsHitTestVisible="False"
+                                Opacity="0"
+                                x:Name="NormalRectangle" />
+
+                            <!--  Checkbox background  -->
+                            <Image
+                                RenderOptions.BitmapInterpolationMode="HighQuality"
+                                Source="{Binding IsChecked, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource CheckedToImageConverter}}"
+                                Stretch="Uniform" />
+
+                            <!--  Monochrome icon overlay  -->
+                            <Border
+                                Background="{Binding IsChecked, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource CheckedToBrushConverter}}"
+                                IsHitTestVisible="False"
+                                Margin="6"
+                                RenderOptions.BitmapInterpolationMode="HighQuality">
+
+                                <Border.OpacityMask>
+                                    <ImageBrush
+                                        AlignmentX="Center"
+                                        AlignmentY="Center"
+                                        Source="{Binding Icon, RelativeSource={RelativeSource TemplatedParent}}"
+                                        Stretch="Uniform" />
+                                </Border.OpacityMask>
+                            </Border>
+
+                            <Path IsVisible="False" x:Name="CheckGlyph" />
+
+                        </Grid>
+
+                        <!--  Content  -->
+                        <ContentPresenter
+                            Content="{TemplateBinding Content}"
+                            ContentTemplate="{TemplateBinding ContentTemplate}"
+                            Grid.Column="1"
+                            HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                            Margin="{TemplateBinding Padding}"
+                            TextElement.FontFamily="{StaticResource MikodacsFont}"
+                            TextElement.FontSize="18"
+                            TextElement.Foreground="White"
+                            TextWrapping="Wrap"
+                            VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                            x:Name="PART_ContentPresenter" />
+
+                    </Grid>
+                </ControlTemplate>
+            </Setter>
+        </ControlTheme>
+    </Styles.Resources>
 </Styles>

@@ -3,6 +3,7 @@
     x:Class="RainbusToolbox.Views.Tabs.SearchTab"
     x:DataType="tabs:SearchTabViewModel"
     xmlns="https://github.com/avaloniaui"
+    xmlns:controls="clr-namespace:RainbusToolbox.Controls"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:tabs="clr-namespace:RainbusToolbox.ViewModels.Tabs"
@@ -49,31 +50,30 @@
                 </Interaction.Behaviors>
             </TextBox>
 
-            <!--  not bound yet  -->
-            <CheckBox
+            <controls:ImageCheckBox
                 Grid.Column="1"
-                Height="70"
                 HorizontalAlignment="Right"
+                Icon="{StaticResource MatchCaseIcon}"
+                IndicatorSize="52"
                 IsChecked="{Binding MatchCase}"
                 Margin="5,0"
-                ToolTip.Tip="Match case"
-                Width="70" />
-            <CheckBox
+                ToolTip.Tip="Match case" />
+            <controls:ImageCheckBox
                 Grid.Column="2"
-                Height="70"
                 HorizontalAlignment="Right"
+                Icon="{StaticResource MatchWholeWordIcon}"
+                IndicatorSize="52"
                 IsChecked="{Binding MatchWholeWord}"
                 Margin="5,0"
-                ToolTip.Tip="Match whole words"
-                Width="70" />
-            <CheckBox
+                ToolTip.Tip="Match whole words" />
+            <controls:ImageCheckBox
                 Grid.Column="3"
-                Height="70"
                 HorizontalAlignment="Right"
+                Icon="{StaticResource RegexIcon}"
+                IndicatorSize="52"
                 IsChecked="{Binding IsRegex}"
                 Margin="5,0"
-                ToolTip.Tip="Regex mode"
-                Width="70" />
+                ToolTip.Tip="Regex mode" />
 
         </Grid>
 
@@ -99,16 +99,17 @@
                 VerticalAlignment="Center"
                 Watermark="Replace with..." />
 
-            <CheckBox
+            <controls:ImageCheckBox
                 Grid.Column="1"
-                Height="70"
                 HorizontalAlignment="Right"
+                Icon="{StaticResource PreserveCaseIcon}"
+                IndicatorSize="52"
                 IsEnabled="False"
                 Margin="5,0"
-                ToolTip.Tip="Preserve case when replacing"
-                Width="70" />
+                ToolTip.Tip="Preserve case when replacing" />
 
             <Button
+                Content="&gt;"
                 Grid.Column="2"
                 Height="70"
                 IsEnabled="False"
