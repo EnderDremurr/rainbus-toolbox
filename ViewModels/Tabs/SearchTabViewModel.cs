@@ -35,7 +35,8 @@ plans for future:
 */
 public partial class SearchTabViewModel(
     SearchService searchService,
-    TranslationTabViewModel translationTabViewModel) : ObservableObject, IMainWindowTab
+    TranslationTabViewModel translationTabViewModel,
+    MassReplacementService massReplacementService) : ObservableObject, IMainWindowTab
 {
     [ObservableProperty]
     private bool _includeIDs; // ignores ids by default but can be toogled
@@ -50,6 +51,9 @@ public partial class SearchTabViewModel(
 
     [ObservableProperty]
     private bool _matchWholeWord;
+
+    [ObservableProperty]
+    private bool _preserveCase;
 
     [ObservableProperty]
     private string _replaceToText = string.Empty;
@@ -67,37 +71,37 @@ public partial class SearchTabViewModel(
     public Task OnTabOpened()
     {
         // something something, i guess add an automatic search refresh here + discord rpc as usual
-        ProcessSearchCommand.Execute(null);
+        ProcessSearchCommand.Execute(true);
         return Task.CompletedTask;
     }
 
     // ReSharper disable once UnusedParameterInPartialMethod
     partial void OnIncludeIDsChanged(bool value)
     {
-        ProcessSearchCommand.Execute(null);
+        ProcessSearchCommand.Execute(true);
     }
 
     // ReSharper disable once UnusedParameterInPartialMethod
     partial void OnIsRegexChanged(bool value)
     {
-        ProcessSearchCommand.Execute(null);
+        ProcessSearchCommand.Execute(true);
     }
 
     // ReSharper disable once UnusedParameterInPartialMethod
     partial void OnMatchCaseChanged(bool value)
     {
-        ProcessSearchCommand.Execute(null);
+        ProcessSearchCommand.Execute(true);
     }
 
     // ReSharper disable once UnusedParameterInPartialMethod
     partial void OnMatchWholeWordChanged(bool value)
     {
-        ProcessSearchCommand.Execute(null);
+        ProcessSearchCommand.Execute(true);
     }
 
 
     [RelayCommand]
-    public async Task ProcessSearch()
+    public async Task ProcessSearch(bool ignoreRepeatedQuery = true)
     {
         var query = new SearchQuery
         (
@@ -108,7 +112,7 @@ public partial class SearchTabViewModel(
             MatchWholeWord
         );
 
-        if (query == _lastQuery)
+        if (query == _lastQuery && ignoreRepeatedQuery)
             return;
 
         if (string.IsNullOrWhiteSpace(TextToSearch))
@@ -191,7 +195,6 @@ public partial class SearchTabViewModel(
 
         translationTabViewModel.LoadFile(searchResultEntry.FilePath);
 
-        // TODO: figure out how the fuck am i supposed to find item by string id for certain files, prob will need some method in the base vms of translators
         if (searchResultEntry.ItemIndex != null)
         {
             var currentEditorViewModel = translationTabViewModel.CurrentEditor as TranslationEditorViewModelBase;
@@ -199,5 +202,52 @@ public partial class SearchTabViewModel(
         }
 
         WeakReferenceMessenger.Default.Send(new MainWindowViewModel.OpenTranslationTabMessage());
+    }
+
+    [RelayCommand]
+    public async Task
+        RunCurrentReplacementInPresentFiles() //TODO: this doesn't exclude removed entries yet, but does exclude removed files, make entry exclusion later, as it'd need replacement service changes
+    {
+        if (!SearchResults.Any())
+            return;
+
+        var fileWhiteList = new ObservableCollection<FilePathEntry>();
+
+        foreach (var result in SearchResults)
+        {
+            var newEntry = new FilePathEntry
+            {
+                FilePath = $"*{result.FileName}*"
+            };
+            fileWhiteList.Add(newEntry);
+        }
+
+        var replacementEntry = new ReplacementEntry
+        {
+            IsRegex = IsRegex,
+            MatchCase = MatchCase,
+            MatchWholeWord = MatchWholeWord,
+            PreserveCase = PreserveCase,
+            ReplaceTags = true,
+            Target = TextToSearch,
+            Replacement = ReplaceToText,
+            FileWhiteList = fileWhiteList
+        };
+
+        try
+        {
+            LoadingScreenViewModel.StartLoading("Replacing...");
+            await massReplacementService.RunOneRegexForAllFilesAsync(replacementEntry);
+        }
+        catch (Exception e)
+        {
+            Log.Error(e, "");
+            throw;
+        }
+        finally
+        {
+            LoadingScreenViewModel.FinishLoading();
+            await ProcessSearch(false);
+        }
     }
 }

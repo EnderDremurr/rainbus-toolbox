@@ -41,11 +41,14 @@
                 VerticalAlignment="Center"
                 Watermark="Search for...">
                 <TextBox.KeyBindings>
-                    <KeyBinding Command="{Binding ProcessSearch}" Gesture="Enter" />
+                    <KeyBinding
+                        Command="{Binding ProcessSearch}"
+                        CommandParameter="true"
+                        Gesture="Enter" />
                 </TextBox.KeyBindings>
                 <Interaction.Behaviors>
                     <EventTriggerBehavior EventName="LostFocus">
-                        <InvokeCommandAction Command="{Binding ProcessSearch}" />
+                        <InvokeCommandAction Command="{Binding ProcessSearch}" CommandParameter="true" />
                     </EventTriggerBehavior>
                 </Interaction.Behaviors>
             </TextBox>
@@ -90,8 +93,6 @@
                 FontWeight="Bold"
                 Foreground="White"
                 Height="70"
-                IsEnabled="False"
-                IsReadOnly="True"
                 Margin="5,0"
                 Text="{Binding ReplaceToText}"
                 TextAlignment="Left"
@@ -104,26 +105,22 @@
                 HorizontalAlignment="Right"
                 Icon="{StaticResource PreserveCaseIcon}"
                 IndicatorSize="52"
-                IsEnabled="False"
+                IsChecked="{Binding PreserveCase}"
                 Margin="5,0"
                 ToolTip.Tip="Preserve case when replacing" />
 
             <Button
+                Command="{Binding RunCurrentReplacementInPresentFilesCommand}"
                 Content="&gt;"
                 Grid.Column="2"
                 Height="70"
-                IsEnabled="False"
                 Margin="5,0"
                 ToolTip.Tip="Replace all"
                 Width="70" />
 
         </Grid>
 
-        <!--
-            stack panel for the found content
-            don't forget to add remove button to each entry to exclude them for results (so you can remove certain files/hits from batch replacement)
-            also group findings by file, so everything found in 1 file will be 1 group
-        -->
+        <!--  scrollview for the found content  -->
         <ScrollViewer
             Grid.Row="3"
             HorizontalScrollBarVisibility="Disabled"
