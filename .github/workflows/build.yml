@@ -101,7 +101,7 @@ jobs:
 
           LINKS_TEXT="[Windows](${BASE}/RainbusToolbox-win-x64-${VERSION}.zip) **|** [Linux](${BASE}/RainbusToolbox-linux-x64-${VERSION}.tar.gz) **|** [macOS Intel](${BASE}/RainbusToolbox-osx-x64-${VERSION}.tar.gz) **|** [macOS Apple Silicon](${BASE}/RainbusToolbox-osx-arm64-${VERSION}.tar.gz)"
 
-          CONTENT=$(printf '# Новый релиз Тулбокса!\n@here\n### Ссылки для скачивания:\n%s' "$LINKS_TEXT")
+          CONTENT=$(printf '# Новый релиз Тулбокса!\n@everyone\n### Ссылки для скачивания:\n%s' "$LINKS_TEXT")
 
           jq -n \
             --arg username "Елена Дилдо" \
