@@ -58,12 +58,13 @@ public class SearchService(LocalizationManager localizationManager)
         Regex? regex,
         CancellationToken cancellationToken)
     {
-        var comparison = searchQuery.MatchCase ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
+        var comparison = searchQuery.MatchCase
+            ? StringComparison.Ordinal
+            : StringComparison.OrdinalIgnoreCase;
 
         if (string.IsNullOrEmpty(searchQuery.Query))
             return null;
 
-        //whole word and regex is not implemented 4 now
         var fileName = Path.GetFileName(filePath);
         var searchHits = new List<SearchResultEntry>();
 
@@ -87,11 +88,14 @@ public class SearchService(LocalizationManager localizationManager)
                     case JsonToken.StartArray when
                         lastPropertyNameToken == "dataList" &&
                         reader.Depth == 1:
+
                         dataListDepth = reader.Depth;
                         currentEntryIndex = -1;
                         continue;
+
                     case JsonToken.EndArray when
                         dataListDepth == reader.Depth:
+
                         dataListDepth = null;
                         continue;
                 }
@@ -119,6 +123,7 @@ public class SearchService(LocalizationManager localizationManager)
                 var text = (string)reader.Value!;
 
                 int matchIndex;
+                int matchLength;
 
                 if (regex != null)
                 {
@@ -128,6 +133,7 @@ public class SearchService(LocalizationManager localizationManager)
                         continue;
 
                     matchIndex = match.Index;
+                    matchLength = match.Length;
                 }
                 else
                 {
@@ -135,18 +141,49 @@ public class SearchService(LocalizationManager localizationManager)
 
                     if (matchIndex < 0)
                         continue;
+
+                    matchLength = searchQuery.Query.Length;
                 }
 
-                var startIndex = Math.Max(0, matchIndex - 20);
-                var length = Math.Min(text.Length - startIndex, 300);
-                var preview = text.Substring(startIndex, length)
+                const int contextBefore = 40;
+                const int contextAfter = 80;
+                const int maxPreviewLength = 300;
+
+                var startIndex = Math.Max(0, matchIndex - contextBefore);
+
+                var endIndex = Math.Min(
+                    text.Length,
+                    Math.Max(
+                        startIndex + maxPreviewLength,
+                        matchIndex + matchLength + contextAfter
+                    )
+                );
+
+                var preview = text.Substring(
+                    startIndex,
+                    endIndex - startIndex
+                );
+
+                var relativeMatchIndex = matchIndex - startIndex;
+
+                preview = preview
+                    .Insert(relativeMatchIndex + matchLength, "❮❮❮")
+                    .Insert(relativeMatchIndex, "❯❯❯");
+
+                preview = preview
                     .Replace("\n", " ")
                     .Replace("\r", " ")
                     .Replace("  ", " ");
 
+                if (startIndex > 0)
+                    preview = "…" + preview;
+
+                if (endIndex < text.Length)
+                    preview += "…";
+
                 searchHits.Add(new SearchResultEntry(
                     lastPropertyNameToken,
-                    currentEntryIndex, // TODO: add handling of nested depths later, as an array ig
+                    currentEntryIndex,
                     filePath,
                     preview
                 ));
@@ -159,12 +196,21 @@ public class SearchService(LocalizationManager localizationManager)
         }
         catch (Exception e) when (e is not OperationCanceledException)
         {
-            Log.Error(new JsonReaderException($"Ошибка при чтении файла {filePath}",
-                e), "");
+            Log.Error(
+                new JsonReaderException(
+                    $"Ошибка при чтении файла {filePath}",
+                    e
+                ),
+                "");
+
             return null;
         }
 
-        var result = new FileSearchResult(fileName, filePath, [.. searchHits]);
+        var result = new FileSearchResult(
+            fileName,
+            filePath,
+            [.. searchHits]
+        );
 
         return result.TotalResults <= 0 ? null : result;
     }
