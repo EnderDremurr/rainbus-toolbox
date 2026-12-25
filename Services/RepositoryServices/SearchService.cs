@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using System.IO;
+using System.Text.RegularExpressions;
 using System.Threading;
 using Newtonsoft.Json;
 
@@ -19,6 +20,14 @@ public class SearchService(LocalizationManager localizationManager)
         var results = new ConcurrentQueue<FileSearchResult>();
         var resultCount = 0;
 
+        var regex = searchQuery.IsRegex || searchQuery.MatchWholeWord
+            ? RegexHelper.BuildRegex(
+                searchQuery.Query,
+                searchQuery.IsRegex,
+                searchQuery.MatchCase,
+                searchQuery.MatchWholeWord)
+            : null;
+
         await Parallel.ForEachAsync(
             filePathsToSearch,
             cancellationToken,
@@ -27,7 +36,7 @@ public class SearchService(LocalizationManager localizationManager)
                 if (Volatile.Read(ref resultCount) >= MaxResults)
                     return ValueTask.CompletedTask;
 
-                var result = SearchFile(filePath, searchQuery, innerCancellationToken);
+                var result = SearchFile(filePath, searchQuery, regex, innerCancellationToken);
 
                 if (result is null)
                     return ValueTask.CompletedTask;
@@ -43,7 +52,11 @@ public class SearchService(LocalizationManager localizationManager)
 
 
     // null = no hits in the file
-    private FileSearchResult? SearchFile(string filePath, SearchQuery searchQuery, CancellationToken cancellationToken)
+    private static FileSearchResult? SearchFile(
+        string filePath,
+        SearchQuery searchQuery,
+        Regex? regex,
+        CancellationToken cancellationToken)
     {
         var comparison = searchQuery.MatchCase ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
 
@@ -105,9 +118,24 @@ public class SearchService(LocalizationManager localizationManager)
 
                 var text = (string)reader.Value!;
 
-                var matchIndex = text.IndexOf(searchQuery.Query, comparison);
-                if (matchIndex < 0)
-                    continue;
+                int matchIndex;
+
+                if (regex != null)
+                {
+                    var match = regex.Match(text);
+
+                    if (!match.Success)
+                        continue;
+
+                    matchIndex = match.Index;
+                }
+                else
+                {
+                    matchIndex = text.IndexOf(searchQuery.Query, comparison);
+
+                    if (matchIndex < 0)
+                        continue;
+                }
 
                 var startIndex = Math.Max(0, matchIndex - 20);
                 var length = Math.Min(text.Length - startIndex, 300);
@@ -123,6 +151,11 @@ public class SearchService(LocalizationManager localizationManager)
                     preview
                 ));
             }
+        }
+        catch (RegexMatchTimeoutException)
+        {
+            Log.Warning("Regex search timed out in {FilePath}", filePath);
+            return null;
         }
         catch (Exception e) when (e is not OperationCanceledException)
         {

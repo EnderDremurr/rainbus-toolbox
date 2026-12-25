@@ -243,33 +243,6 @@ public partial class MassReplacementService
         return string.Join("", parts);
     }
 
-    private static Regex BuildRegex(ReplacementEntry entry)
-    {
-        // compiles regexes
-        var options = entry.MatchCase
-            ? RegexOptions.Compiled
-            : RegexOptions.Compiled | RegexOptions.IgnoreCase;
-
-        string pattern;
-
-        if (entry.IsRegex)
-        {
-            pattern = entry.MatchWholeWord
-                ? $@"\b(?:{entry.Target})\b"
-                : entry.Target;
-        }
-        else
-        {
-            var escaped = Regex.Escape(entry.Target);
-            pattern = entry.MatchWholeWord
-                ? $@"\b{escaped}\b"
-                : escaped;
-        }
-
-        return new Regex(pattern, options,
-            TimeSpan.FromSeconds(5)); // timeout if regex is retarded
-    }
-
     private static string ReplaceWithCasePreservation(Match match, string replacement)
     {
         var expanded = match.Result(replacement);
@@ -336,6 +309,16 @@ public partial class MassReplacementService
     private MatchEvaluator? BuildMatchEvaluator(ReplacementEntry entry)
     {
         return entry.PreserveCase ? new MatchEvaluator(m => ReplaceWithCasePreservation(m, entry.Replacement)) : null;
+    }
+
+    private static Regex BuildRegex(ReplacementEntry entry)
+    {
+        return RegexHelper.BuildRegex(
+            entry.Target,
+            entry.IsRegex,
+            entry.MatchCase,
+            entry.MatchWholeWord
+        );
     }
 
     // regex
