@@ -125,94 +125,150 @@
             Grid.Row="3"
             HorizontalScrollBarVisibility="Disabled"
             VerticalScrollBarVisibility="Auto">
+
             <ItemsControl ItemsSource="{Binding SearchResults}">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                        <StackPanel Margin="5,10" Orientation="Vertical">
 
-                            <!--  File header  -->
-                            <Grid ColumnDefinitions="*,Auto">
-                                <TextBlock
-                                    Classes="header"
-                                    FontSize="28"
-                                    Text="{Binding FileName}" />
+                        <!--  File container  -->
+                        <Border
+                            Background="#D9100D0B"
+                            BorderBrush="#76502F"
+                            BorderThickness="1"
+                            CornerRadius="3"
+                            Margin="8,7"
+                            Padding="12">
 
-                                <Button
-                                    Command="{Binding $parent[UserControl].((tabs:SearchTabViewModel)DataContext)?.RemoveFileFromSearchResultsCommand}"
-                                    CommandParameter="{Binding}"
-                                    Content="X"
-                                    Grid.Column="1"
-                                    Height="40"
-                                    ToolTip.Tip="Remove the entire file from search results"
-                                    Width="40" />
-                            </Grid>
+                            <StackPanel Spacing="10">
 
-                            <!--  Individual search hits  -->
-                            <ItemsControl ItemsSource="{Binding Results}">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
+                                <!--  File header  -->
+                                <Grid ColumnDefinitions="*,Auto">
+
+                                    <StackPanel
+                                        Orientation="Horizontal"
+                                        Spacing="12"
+                                        VerticalAlignment="Center">
+
+                                        <!--  File indicator  -->
                                         <Border
-                                            Background="#222222"
-                                            CornerRadius="5"
-                                            Margin="0,3"
-                                            Padding="10">
+                                            Background="#21170F"
+                                            BorderBrush="#B47A43"
+                                            BorderThickness="1"
+                                            Padding="7,3">
 
-                                            <Grid ColumnDefinitions="*,Auto,Auto">
+                                            <TextBlock
+                                                FontSize="12"
+                                                FontWeight="Bold"
+                                                Foreground="#E5A45D"
+                                                Text="FILE" />
+                                        </Border>
 
-                                                <StackPanel>
-                                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock
+                                            Classes="header"
+                                            FontSize="25"
+                                            Foreground="White"
+                                            Text="{Binding FileName}"
+                                            VerticalAlignment="Center" />
+
+                                    </StackPanel>
+
+                                    <Button
+                                        Command="{Binding $parent[UserControl].((tabs:SearchTabViewModel)DataContext)?.RemoveFileFromSearchResultsCommand}"
+                                        CommandParameter="{Binding}"
+                                        Content="x"
+                                        Grid.Column="1"
+                                        Height="48"
+                                        Padding="12,0"
+                                        ToolTip.Tip="Remove the entire file from search results"
+                                        Width="48" />
+
+                                </Grid>
+
+                                <Border Background="#67482E" Height="1" />
+
+                                <!--  Search hits  -->
+                                <ItemsControl ItemsSource="{Binding Results}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+
+                                            <Border
+                                                Background="#181513"
+                                                BorderBrush="#493729"
+                                                BorderThickness="1"
+                                                CornerRadius="2"
+                                                Margin="0,2"
+                                                Padding="10">
+
+                                                <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="12">
+
+                                                    <!--  Metadata  -->
+                                                    <StackPanel
+                                                        Grid.Column="0"
+                                                        Spacing="3"
+                                                        VerticalAlignment="Center">
+
                                                         <TextBlock
                                                             Classes="invisible"
                                                             FontWeight="Bold"
                                                             Foreground="White"
-                                                            Margin="0,0,10,0"
                                                             Text="{Binding ItemIndex}" />
+
                                                         <TextBlock
                                                             Classes="invisible"
                                                             FontWeight="Bold"
                                                             Foreground="White"
                                                             Text="{Binding ItemId}" />
+
                                                     </StackPanel>
 
+                                                    <!--  Preview  -->
                                                     <TextBlock
-                                                        Foreground="Orange"
+                                                        FontSize="14"
+                                                        Foreground="#E2DDD6"
+                                                        Grid.Column="1"
                                                         Text="{Binding PreviewText}"
-                                                        TextWrapping="Wrap" />
-                                                </StackPanel>
+                                                        TextWrapping="Wrap"
+                                                        VerticalAlignment="Center" />
 
-                                                <!--  Jump to file  -->
-                                                <Button
-                                                    Command="{Binding $parent[UserControl].((tabs:SearchTabViewModel)DataContext)?.GoToFileRelatedToTheResultCommand}"
-                                                    CommandParameter="{Binding}"
-                                                    Content="&gt;"
-                                                    Grid.Column="1"
-                                                    Height="60"
-                                                    Margin="5,0"
-                                                    ToolTip.Tip="Open the value in the translation editor"
-                                                    Width="60" />
+                                                    <!--  Navigate  -->
+                                                    <Button
+                                                        Command="{Binding $parent[UserControl].((tabs:SearchTabViewModel)DataContext)?.GoToFileRelatedToTheResultCommand}"
+                                                        CommandParameter="{Binding}"
+                                                        Content="&gt;"
+                                                        Grid.Column="2"
+                                                        Height="48"
+                                                        Margin="3,0"
+                                                        ToolTip.Tip="Open the value in the translation editor"
+                                                        Width="48" />
 
-                                                <!--  Remove individual entry  -->
-                                                <Button
-                                                    Command="{Binding $parent[UserControl].((tabs:SearchTabViewModel)DataContext)?.RemoveSearchEntryCommand}"
-                                                    CommandParameter="{Binding}"
-                                                    Content="X"
-                                                    Grid.Column="2"
-                                                    Height="60"
-                                                    Margin="5,0"
-                                                    ToolTip.Tip="Remove the value from results"
-                                                    Width="60" />
+                                                    <!--  Remove  -->
+                                                    <Button
+                                                        Command="{Binding $parent[UserControl].((tabs:SearchTabViewModel)DataContext)?.RemoveSearchEntryCommand}"
+                                                        CommandParameter="{Binding}"
+                                                        Content="x"
+                                                        Grid.Column="3"
+                                                        Height="48"
+                                                        Margin="3,0"
+                                                        ToolTip.Tip="Remove the value from results"
+                                                        Width="48" />
 
-                                            </Grid>
-                                        </Border>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
+                                                </Grid>
 
-                        </StackPanel>
+                                            </Border>
+
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+
+                            </StackPanel>
+                        </Border>
+
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
         </ScrollViewer>
+
+
     </Grid>
 
 
